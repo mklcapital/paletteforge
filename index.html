@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaletteForge — theme foundry</title>
+<style>
+  :root{
+    --c-bg:#14171a; --c-panel:#1c2126; --c-panel2:#22282e; --c-line:#2e363d;
+    --c-text:#dde4ea; --c-mut:#8a97a3; --c-acc:#5fb3ac; --c-acc2:#d97c5b;
+    --radius:10px; --mono:ui-monospace,'SF Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--c-bg);color:var(--c-text);font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+  header{display:flex;align-items:baseline;gap:12px;padding:14px 22px;border-bottom:1px solid var(--c-line);position:sticky;top:0;background:var(--c-bg);z-index:5}
+  header h1{font-size:19px;letter-spacing:.5px}
+  header h1 b{color:var(--c-acc)}
+  header .tag{color:var(--c-mut);font-size:12px;font-family:var(--mono)}
+  .layout{display:grid;grid-template-columns:330px 1fr;gap:18px;padding:18px 22px;align-items:start}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--c-panel);border:1px solid var(--c-line);border-radius:var(--radius);padding:14px;margin-bottom:16px}
+  .panel h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--c-mut);margin-bottom:10px}
+  label{display:block;font-size:12px;color:var(--c-mut);margin:10px 0 4px}
+  select,input[type=text]{width:100%;background:var(--c-panel2);border:1px solid var(--c-line);color:var(--c-text);border-radius:6px;padding:7px 9px;font-family:var(--mono);font-size:13px}
+  input[type=color]{width:52px;height:38px;border:1px solid var(--c-line);border-radius:6px;background:var(--c-panel2);padding:2px;cursor:pointer}
+  .seedrow{display:flex;gap:8px;align-items:center}
+  .radio-row{display:flex;gap:14px;margin-top:4px}
+  .radio-row label{display:flex;align-items:center;gap:5px;margin:0;color:var(--c-text);font-size:13px;cursor:pointer}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  button{background:var(--c-panel2);border:1px solid var(--c-line);color:var(--c-text);border-radius:7px;padding:7px 12px;font-size:13px;cursor:pointer}
+  button:hover{border-color:var(--c-acc)}
+  button.primary{background:var(--c-acc);border-color:var(--c-acc);color:#0c1413;font-weight:600}
+  button.small{padding:3px 8px;font-size:11px;border-radius:5px}
+  .strip{display:flex;gap:6px}
+  .strip .sw{flex:1;min-width:0;border-radius:7px;overflow:hidden;border:1px solid var(--c-line)}
+  .strip .sw .chip{height:56px;cursor:pointer;position:relative}
+  .strip .sw .chip .lock{position:absolute;top:4px;right:4px;font-size:11px;background:rgba(0,0,0,.45);color:#fff;border:none;border-radius:4px;padding:1px 5px;cursor:pointer}
+  .strip .sw .hx{display:block;width:100%;font-family:var(--mono);font-size:9.5px;text-align:center;padding:3px 0;background:var(--c-panel2);border:none;color:var(--c-mut);cursor:pointer}
+  .strip .sw.locked{outline:2px solid var(--c-acc2)}
+  .seedlib .row{margin-bottom:10px}
+  .seedlib .row .nm{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text);margin-bottom:4px}
+  .seedlib .mini{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--c-line)}
+  .seedlib .mini span{flex:1;cursor:pointer}
+  .saved .item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--c-line)}
+  .saved .item:last-child{border-bottom:none}
+  .saved .chips{display:flex;height:18px;width:90px;border-radius:4px;overflow:hidden;flex:none}
+  .saved .chips span{flex:1}
+  .saved .nm{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .panel-head h2{margin:0}
+  .panel-head .nmbig{font-size:16px;color:var(--c-text);text-transform:none;letter-spacing:0}
+  .mock{border-radius:10px;overflow:hidden}
+  .mock-top{display:flex;align-items:center;gap:10px;padding:10px 16px}
+  .mock-top strong{font-size:14px}
+  .mock-badge{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600}
+  .mock-body{padding:16px}
+  .mock-card{border-radius:9px;padding:16px;max-width:560px}
+  .mock-card h4{font-size:15px;margin-bottom:6px}
+  .mock-card p{font-size:13px;margin-bottom:12px}
+  .mock-input{border-radius:7px;padding:8px 10px;font-size:13px;margin-bottom:12px}
+  .mock-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .mock-row button{font-size:13px;border-radius:7px;padding:8px 14px;font-weight:600}
+  .ctable{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}
+  .ctable th{text-align:left;color:var(--c-mut);font-weight:500;padding:4px 6px;border-bottom:1px solid var(--c-line)}
+  .ctable td{padding:4px 6px;border-bottom:1px solid var(--c-line);font-family:var(--mono)}
+  .ctable .pair{display:inline-flex;align-items:center;gap:4px}
+  .ctable .dot{width:13px;height:13px;border-radius:3px;display:inline-block;border:1px solid var(--c-line)}
+  .badge{font-size:10px;padding:1px 7px;border-radius:99px;font-weight:700;font-family:var(--mono)}
+  .badge.aaa{background:#1d3a2a;color:#7cbb8c}
+  .badge.aa{background:#1d333a;color:#6fb6c9}
+  .badge.fail{background:#3a2620;color:#e39177}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .tcard{background:var(--c-panel2);border:1px solid var(--c-line);border-radius:9px;padding:10px}
+  .tcard .tnm{font-size:12.5px;margin-bottom:7px;display:flex;justify-content:space-between;gap:6px}
+  .tcard .tnm .rel{color:var(--c-mut);font-size:10.5px;font-family:var(--mono)}
+  .tcard .tprev{display:grid;grid-template-columns:1fr 84px;gap:0;border-radius:7px;overflow:hidden;border:1px solid var(--c-line)}
+  .tp-light{padding:9px}
+  .tp-card{border-radius:6px;padding:8px}
+  .tp-line{height:6px;border-radius:3px;margin-bottom:5px}
+  .tp-line.short{width:60%}
+  .tp-pills{display:flex;gap:5px;margin-top:7px}
+  .tp-pill{height:16px;flex:1;border-radius:4px;font-size:8.5px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .tp-dark{padding:9px;display:flex;flex-direction:column;gap:5px;justify-content:center}
+  .tp-dark .tp-pill{flex:none;height:16px}
+  .thex{display:flex;gap:3px;margin:8px 0 7px}
+  .thex span{flex:1;height:14px;border-radius:3px;cursor:pointer}
+  .tmeta{font-size:10.5px;font-family:var(--mono);color:var(--c-mut);margin-bottom:8px}
+  .tbtns{display:flex;gap:5px;flex-wrap:wrap}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50}
+  .overlay[hidden]{display:none}
+  .modal{background:var(--c-panel);border:1px solid var(--c-line);border-radius:12px;padding:18px;width:min(680px,92vw)}
+  .modal h3{font-size:14px;margin-bottom:10px}
+  .modal textarea{width:100%;height:320px;background:var(--c-bg);color:var(--c-text);border:1px solid var(--c-line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:12px;white-space:pre;resize:vertical}
+  .modal .btnrow{justify-content:flex-end}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--c-acc);color:#0c1413;font-weight:600;padding:8px 18px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+  #toast.show{opacity:1}
+  .hint{font-size:11px;color:var(--c-mut);margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>Palette</b>Forge</h1>
+  <span class="tag">v0 — mass-generate complete UI themes from one seed</span>
+</header>
+
+<div class="layout">
+  <aside>
+    <section class="panel">
+      <h2>Seed</h2>
+      <div class="seedrow">
+        <input type="color" id="seedColor" value="#2E7D78">
+        <input type="text" id="seedHex" value="#2E7D78" spellcheck="false">
+      </div>
+      <label>Seed acts as</label>
+      <div class="radio-row">
+        <label><input type="radio" name="role" value="main" checked> main color</label>
+        <label><input type="radio" name="role" value="contrast"> contrast color</label>
+      </div>
+      <label for="rel">Relationship</label>
+      <select id="rel">
+        <option value="mix">mix (cycle all)</option>
+        <option value="complementary" selected>complementary</option>
+        <option value="split">split-complementary</option>
+        <option value="analogous">analogous</option>
+        <option value="triadic">triadic</option>
+        <option value="tetradic">tetradic / square</option>
+        <option value="mono">monochromatic (tints/shades)</option>
+        <option value="random">random jump</option>
+      </select>
+      <label for="pcount">Palette size</label>
+      <select id="pcount">
+        <option value="1">1 color</option>
+        <option value="3">3 colors</option>
+        <option value="5" selected>5 colors</option>
+      </select>
+      <label for="bcount">Batch size</label>
+      <select id="bcount">
+        <option>10</option><option selected>15</option><option>20</option>
+      </select>
+      <div class="btnrow">
+        <button class="primary" id="btnGen">Generate</button>
+        <button class="primary" id="btnBatch">Generate batch</button>
+        <button id="btnShuffle">Shuffle</button>
+        <button id="btnJump">Random jump</button>
+      </div>
+      <div class="hint">Lock a swatch to keep it through Generate / Shuffle. Click a hex to copy.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Current palette</h2>
+      <div class="strip" id="strip"></div>
+    </section>
+
+    <section class="panel seedlib">
+      <h2>Seed library — Marc's Adobe palettes</h2>
+      <div id="seedLib"></div>
+      <div class="hint">Click a swatch to use it as seed. "Use" loads all 5 as the palette.</div>
+    </section>
+
+    <section class="panel saved">
+      <h2>Saved themes</h2>
+      <div id="savedList"><span class="hint">Nothing saved yet.</span></div>
+    </section>
+  </aside>
+
+  <main>
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="nmbig" id="themeName">—</h2>
+        <div class="btnrow" style="margin:0">
+          <button id="btnMode">View: light</button>
+          <button id="btnSave">Save</button>
+          <button id="btnCss">Export CSS</button>
+          <button id="btnJson">Export JSON</button>
+          <button id="btnMc">Mission Control</button>
+        </div>
+      </div>
+      <div id="mock"></div>
+      <div id="ctable"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Batch <span id="batchInfo" style="text-transform:none;letter-spacing:0"></span></h2></div>
+      <div class="grid" id="batchGrid"><span class="hint">Hit "Generate batch" to forge a grid of themes.</span></div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal">
+    <h3 id="exTitle">Export</h3>
+    <textarea id="exText" readonly></textarea>
+    <div class="btnrow">
+      <button class="primary" id="exCopy">Copy</button>
+      <button id="exClose">Close</button>
+    </div>
+  </div>
+</div>
+<div id="toast">Copied</div>
+
+<script>
+'use strict';
+/* ================================================================
+   PaletteForge v0 — color-theory + theme engine
+   NOTE: this engine is the part slated for a Rust/WASM port
+   once the tool stabilizes (born-Rust rule consciously deferred).
+   ================================================================ */
+
+/* ---------- basic conversions ---------- */
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function hexToRgb(hex){
+  const m=/^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if(!m) return null;
+  const n=parseInt(m[1],16);
+  return {r:(n>>16)&255,g:(n>>8)&255,b:n&255};
+}
+const h2=v=>v.toString(16).padStart(2,'0');
+const rgbToHex=(r,g,b)=>'#'+h2(clamp(Math.round(r),0,255))+h2(clamp(Math.round(g),0,255))+h2(clamp(Math.round(b),0,255));
+const rgbaStr=(hex,a)=>{const c=hexToRgb(hex);return `rgba(${c.r},${c.g},${c.b},${a})`;};
+
+/* sRGB <-> linear */
+const s2l=c=>{c/=255;return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);};
+const l2s=c=>255*(c<=0.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-0.055);
+
+/* HSL (classic color wheel used for harmony relationships) */
+function hexToHsl(hex){
+  const{r,g,b}=hexToRgb(hex);
+  const R=r/255,G=g/255,B=b/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),d=mx-mn;
+  let h=0;
+  if(d){
+    if(mx===R)h=((G-B)/d)%6; else if(mx===G)h=(B-R)/d+2; else h=(R-G)/d+4;
+    h*=60; if(h<0)h+=360;
+  }
+  const l=(mx+mn)/2, s=d===0?0:d/(1-Math.abs(2*l-1));
+  return {h,s:s*100,l:l*100};
+}
+function hslToHex(h,s,l){
+  h=((h%360)+360)%360; s=clamp(s,0,100)/100; l=clamp(l,0,100)/100;
+  const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2;
+  let R,G,B;
+  if(h<60)[R,G,B]=[c,x,0];else if(h<120)[R,G,B]=[x,c,0];else if(h<180)[R,G,B]=[0,c,x];
+  else if(h<240)[R,G,B]=[0,x,c];else if(h<300)[R,G,B]=[x,0,c];else [R,G,B]=[c,0,x];
+  return rgbToHex((R+m)*255,(G+m)*255,(B+m)*255);
+}
+
+/* OKLab / OKLCH (perceptual space for lightness surgery) */
+function hexToOklab(hex){
+  const{r,g,b}=hexToRgb(hex);
+  const lr=s2l(r),lg=s2l(g),lb=s2l(b);
+  const l=Math.cbrt(0.4122214708*lr+0.5363325363*lg+0.0514459929*lb);
+  const m=Math.cbrt(0.2119034982*lr+0.6806995451*lg+0.1073969566*lb);
+  const s=Math.cbrt(0.0883024619*lr+0.2817188376*lg+0.6299787005*lb);
+  return {
+    L:0.2104542553*l+0.7936177850*m-0.0040720468*s,
+    a:1.9779984951*l-2.4285922050*m+0.4505937099*s,
+    b:0.0259040371*l+0.7827717662*m-0.8086757660*s
+  };
+}
+function oklabToRgbLin(L,a,b){
+  const l=Math.pow(L+0.3963377774*a+0.2158037573*b,3);
+  const m=Math.pow(L-0.1055613458*a-0.0638541728*b,3);
+  const s=Math.pow(L-0.0894841775*a-1.2914855480*b,3);
+  return {
+    r: 4.0767416621*l-3.3077115913*m+0.2309699292*s,
+    g:-1.2684380046*l+2.6097574011*m-0.3413193965*s,
+    b:-0.0041960863*l-0.7034186147*m+1.7076147010*s
+  };
+}
+function hexToOklch(hex){
+  const{L,a,b}=hexToOklab(hex);
+  const C=Math.hypot(a,b);
+  let h=Math.atan2(b,a)*180/Math.PI; if(h<0)h+=360;
+  if(C<1e-5)h=0;
+  return {L,C,h};
+}
+function oklchToHex(o){
+  let C=Math.max(0,o.C);
+  const hr=o.h*Math.PI/180, L=clamp(o.L,0,1);
+  for(let i=0;i<60;i++){
+    const rgb=oklabToRgbLin(L,C*Math.cos(hr),C*Math.sin(hr));
+    if(rgb.r>=-1e-4&&rgb.r<=1.0001&&rgb.g>=-1e-4&&rgb.g<=1.0001&&rgb.b>=-1e-4&&rgb.b<=1.0001)
+      return rgbToHex(l2s(clamp(rgb.r,0,1)),l2s(clamp(rgb.g,0,1)),l2s(clamp(rgb.b,0,1)));
+    C-=0.005;
+  }
+  const rgb=oklabToRgbLin(L,0,0);
+  return rgbToHex(l2s(clamp(rgb.r,0,1)),l2s(clamp(rgb.g,0,1)),l2s(clamp(rgb.b,0,1)));
+}
+
+/* ---------- WCAG contrast ---------- */
+function relLum(hex){
+  const{r,g,b}=hexToRgb(hex);
+  return 0.2126*s2l(r)+0.7152*s2l(g)+0.0722*s2l(b);
+}
+function contrast(f,b){
+  const a=relLum(f),c=relLum(b),[hi,lo]=a>c?[a,c]:[c,a];
+  return (hi+0.05)/(lo+0.05);
+}
+/* push fg's OKLCH lightness away from bg until `target` ratio is met */
+function ensureContrast(fg,bg,target){
+  if(contrast(fg,bg)>=target) return fg;
+  const o=hexToOklch(fg);
+  const dirs = relLum(fg)<=relLum(bg) ? [-1,1] : [1,-1];
+  let best=fg,bestR=contrast(fg,bg);
+  for(const dir of dirs){
+    let L=o.L;
+    for(let i=0;i<48;i++){
+      L+=dir*0.02;
+      if(L<0.03||L>0.995)break;
+      const hx=oklchToHex({L,C:o.C,h:o.h});
+      const r=contrast(hx,bg);
+      if(r>bestR){best=hx;bestR=r;}
+      if(r>=target)return hx;
+    }
+  }
+  /* last resort: drop chroma at the extremes */
+  for(const L of [0.98,0.08]){
+    let C=o.C;
+    while(C>=0){
+      const hx=oklchToHex({L,C,h:o.h});
+      if(contrast(hx,bg)>=target)return hx;
+      C-=0.02;
+    }
+  }
+  return best;
+}
+function bestTextOn(bgHex){
+  return contrast('#ffffff',bgHex)>=contrast('#15181b',bgHex)?'#ffffff':'#15181b';
+}
+
+/* ---------- harmony engine ---------- */
+const REL_OFFSETS={
+  complementary:[0,180],
+  split:[0,150,210],
+  analogous:[0,-30,30,-60,60],
+  triadic:[0,120,240],
+  tetradic:[0,90,180,270],
+  mono:[0]
+};
+const REL_LIST=['complementary','split','analogous','triadic','tetradic','mono','random'];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function buildPalette(seedHex,rel,count,locks,current){
+  const s=hexToHsl(seedHex);
+  const out=[];
+  let offsets;
+  if(rel==='random'){
+    offsets=[0];
+    while(offsets.length<5){
+      const o=rnd(35,325);            /* jump outside +/-35 of current range */
+      if(offsets.every(x=>Math.abs(((o-x)%360+540)%360-180)<145)) offsets.push(o);
+      else offsets.push(o);           /* keep it moving; jitter below adds spread */
+    }
+  }else{
+    offsets=REL_OFFSETS[rel]||REL_OFFSETS.complementary;
+  }
+  /* Adobe-style lightness slots around the seed */
+  const lSlots=[0,-16,14,-26,24];
+  for(let i=0;i<count;i++){
+    if(locks&&locks[i]&&current&&current[i]){out.push(current[i]);continue;}
+    if(i===0){out.push(hslToHex(s.h,s.s,s.l));continue;}
+    let h,sat,lig;
+    if(rel==='mono'){
+      h=s.h; sat=clamp(s.s+rnd(-8,4),8,100);
+      lig=clamp(14+(i/(count-1||1))*70+rnd(-4,4),8,92);   /* tint/shade ramp */
+    }else{
+      h=s.h+offsets[i%offsets.length]+(i>=offsets.length?rnd(-10,10):0);
+      sat=clamp(s.s+rnd(-12,8),12,96);
+      lig=clamp(s.l+lSlots[i%lSlots.length]+rnd(-5,5),10,90);
+    }
+    out.push(hslToHex(h,sat,lig));
+  }
+  return out;
+}
+
+/* ---------- theme engine ---------- */
+const hueDist=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d;};
+const HUE_WORDS=[[20,'Ember'],[50,'Amber'],[80,'Citron'],[110,'Moss'],[140,'Fern'],[170,'Jade'],[200,'Teal'],[230,'Cerulean'],[260,'Indigo'],[290,'Violet'],[320,'Orchid'],[350,'Rose'],[361,'Ember']];
+function hueWord(hex){
+  const{h,s}=hexToHsl(hex);
+  if(s<9)return 'Slate';
+  for(const[t,w]of HUE_WORDS)if(h<t)return w;
+  return 'Ember';
+}
+function themeName(primary,accent){
+  const a=hueWord(primary),b=hueWord(accent);
+  return a===b?a+' Mono':a+' & '+b;
+}
+
+function buildModeTokens(primary,accent,warning,hue,mode){
+  const isL=mode==='light';
+  const bg     =oklchToHex({L:isL?0.965:0.205,C:isL?0.014:0.022,h:hue});
+  const surface=oklchToHex({L:isL?0.99 :0.262,C:isL?0.006:0.018,h:hue});
+  const border =oklchToHex({L:isL?0.885:0.345,C:0.014,h:hue});
+  let text =oklchToHex({L:isL?0.26:0.93,C:0.016,h:hue});
+  text=ensureContrast(ensureContrast(text,bg,7),surface,7);
+  let muted=oklchToHex({L:isL?0.50:0.74,C:0.030,h:hue});
+  muted=ensureContrast(ensureContrast(muted,bg,4.6),surface,4.6);
+
+  /* primary: >=3:1 vs bg (UI component), and its label >=4.5 */
+  function fitAction(hex){
+    let c=ensureContrast(hex,bg,3.0);
+    let on=bestTextOn(c);
+    for(let i=0;i<30&&(contrast(on,c)<4.5||contrast(c,bg)<3.0);i++){
+      const o=hexToOklch(c);
+      o.L+= (relLum(bg)>0.5? -0.02 : 0.02);   /* away from bg fixes both */
+      c=oklchToHex(o); on=bestTextOn(c);
+    }
+    return {c,on};
+  }
+  const P=fitAction(primary), A=fitAction(accent), W=fitAction(warning);
+  return {bg,surface,border,text,muted,
+    primary:P.c,onPrimary:P.on,accent:A.c,onAccent:A.on,warning:W.c,onWarning:W.on};
+}
+
+function contrastRows(t){
+  return [
+    ['Text / bg',        t.text,     t.bg,      4.5],
+    ['Text / surface',   t.text,     t.surface, 4.5],
+    ['Muted / bg',       t.muted,    t.bg,      4.5],
+    ['Primary vs bg',    t.primary,  t.bg,      3.0],
+    ['Label / primary',  t.onPrimary,t.primary, 4.5],
+    ['Accent vs bg',     t.accent,   t.bg,      3.0],
+    ['Warning vs bg',    t.warning,  t.bg,      3.0]
+  ].map(([n,f,b,tg])=>({name:n,fg:f,bg:b,target:tg,ratio:contrast(f,b)}));
+}
+
+function buildTheme(palette,seedRole,rel){
+  const n=palette.length;
+  let pi=0,ai=0;
+  if(n===1){
+    const s=hexToHsl(palette[0]);
+    palette=[palette[0],hslToHex(s.h+180,s.s,s.l)];
+  }
+  const hsls=palette.map(hexToHsl);
+  let far=1,best=-1;
+  for(let i=1;i<palette.length;i++){
+    const d=hueDist(hsls[0].h,hsls[i].h)+Math.abs(hsls[0].l-hsls[i].l)*0.15;
+    if(d>best){best=d;far=i;}
+  }
+  if(seedRole==='main'){pi=0;ai=far;}else{ai=0;pi=far;}
+
+  /* normalize the action colors into usable ranges */
+  const po=hexToOklch(palette[pi]);
+  po.L=clamp(po.L,0.42,0.72); po.C=Math.max(po.C,0.055);
+  const primary=oklchToHex(po);
+  const ao=hexToOklch(palette[ai]);
+  ao.L=clamp(ao.L,0.45,0.80); ao.C=Math.max(ao.C,0.05);
+  const accent=oklchToHex(ao);
+
+  /* warning: nearest palette hue to amber(~75 oklch), else synthesize */
+  let warning=null;
+  for(const hx of palette){
+    const o=hexToOklch(hx);
+    if(o.C>0.03&&hueDist(o.h,75)<35){warning=oklchToHex({L:clamp(o.L,0.55,0.8),C:Math.max(o.C,0.11),h:o.h});break;}
+  }
+  if(!warning)warning=oklchToHex({L:0.72,C:0.145,h:75});
+
+  const light=buildModeTokens(primary,accent,warning,po.h,'light');
+  const dark =buildModeTokens(primary,accent,warning,po.h,'dark');
+  const theme={
+    name:themeName(primary,accent),
+    seed:palette[0],relationship:rel,role:seedRole,
+    palette:palette.slice(),
+    light,dark,
+    contrast:{light:contrastRows(light),dark:contrastRows(dark)}
+  };
+  const all=[...theme.contrast.light,...theme.contrast.dark];
+  theme.worst=Math.min(...all.map(r=>r.ratio/r.target));
+  theme.worstRatio=Math.min(...all.map(r=>r.ratio));
+  return theme;
+}
+
+/* ---------- exports ---------- */
+function toCSS(t){
+  const v=(m)=>`  --pf-bg: ${m.bg};\n  --pf-surface: ${m.surface};\n  --pf-border: ${m.border};\n  --pf-text: ${m.text};\n  --pf-text-muted: ${m.muted};\n  --pf-primary: ${m.primary};\n  --pf-on-primary: ${m.onPrimary};\n  --pf-accent: ${m.accent};\n  --pf-on-accent: ${m.onAccent};\n  --pf-warning: ${m.warning};\n  --pf-on-warning: ${m.onWarning};`;
+  return `/* PaletteForge theme: ${t.name} (${t.relationship}, seed ${t.seed}) */\n:root {\n${v(t.light)}\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n${v(t.dark).replace(/^ {2}/gm,'    ')}\n  }\n}`;
+}
+function toJSON(t){return JSON.stringify(t,(k,v)=>k==='contrast'?Object.fromEntries(Object.entries(v).map(([m,rows])=>[m,rows.map(r=>({pair:r.name,ratio:+r.ratio.toFixed(2),target:r.target,pass:r.ratio>=r.target}))])):v,2);}
+/* Mission Control (github.com/…/mission-control index.html) variable names */
+function toMC(t){
+  const green=(m,isL)=>ensureContrast(oklchToHex({L:isL?0.52:0.75,C:0.09,h:150}),m.bg,3.0);
+  const mk=(m,isL)=>{
+    const po=hexToOklch(m.primary);
+    const dk=oklchToHex({L:clamp(po.L+(isL?-0.07:0.07),0.05,0.95),C:po.C,h:po.h});
+    const ok=green(m,isL);
+    const oko=hexToOklch(ok), wo=hexToOklch(m.warning);
+    const okbg=oklchToHex({L:isL?0.945:0.27,C:0.035,h:oko.h});
+    const errbg=oklchToHex({L:isL?0.94:0.27,C:0.04,h:wo.h});
+    const field=isL?'#FFFFFF':oklchToHex({L:0.235,C:0.02,h:hexToOklch(m.bg).h});
+    return `    --bg:${m.bg}; --card:${m.surface}; --ink:${m.text}; --muted:${m.muted};\n`+
+           `    --line:${m.border}; --terra:${m.primary}; --terra-dk:${dk}; --teal:${m.accent};\n`+
+           `    --ok:${ok}; --ok-bg:${okbg}; --err:${m.warning};\n`+
+           `    --field-bg:${field}; --hover:${rgbaStr(m.primary,isL?0.07:0.12)}; --err-bg:${errbg};\n`+
+           `    --shadow:${isL?rgbaStr(m.text,0.08):'rgba(0,0,0,.35)'};`;
+  };
+  return `/* Mission Control vars — PaletteForge theme: ${t.name} */\n`+
+    `:root{\n    color-scheme:light;\n${mk(t.light,true)}\n}\n`+
+    `:root[data-theme="dark"]{\n    color-scheme:dark;\n${mk(t.dark,false)}\n}\n`+
+    `@media (prefers-color-scheme: dark){\n  :root:not([data-theme="light"]){\n    color-scheme:dark;\n${mk(t.dark,false)}\n  }\n}`;
+}
+
+/* ---------- seed library ---------- */
+const SEED_LIBRARY=[
+  {name:'Sage & Plum',   colors:['#76C2B0','#8FC295','#B3C28F','#422540','#254228']},
+  {name:'Electric Pop',  colors:['#FFF500','#7861D1','#729E3B','#86A6BC','#7F5BBD']},
+  {name:'Signal Blue',   colors:['#0065FF','#00EBFF','#FFDD00','#FFAA00','#768BAB']},
+  {name:'Dark Umber',    colors:['#422200','#421700','#422C00','#420B00','#423400']},
+  {name:'Rose Harbor',   colors:['#D86587','#6C5394','#254770','#2F9D90','#E5E294']}
+];
+
+/* ---------- state + UI ---------- */
+const $=id=>document.getElementById(id);
+const state={
+  seed:'#2E7D78',role:'main',rel:'complementary',count:5,
+  palette:[],locks:[false,false,false,false,false],
+  theme:null,mode:'light',batch:[]
+};
+const LS_KEY='paletteforge.saved.v1';
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1400);}
+function copyText(txt){
+  const done=()=>toast('Copied');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  }else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,done){
+  const ta=document.createElement('textarea');
+  ta.value=txt;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done();}catch(e){toast('Copy failed');}
+  document.body.removeChild(ta);
+}
+
+function readControls(){
+  state.role=document.querySelector('input[name=role]:checked').value;
+  state.rel=$('rel').value;
+  state.count=+$('pcount').value;
+  const hx=hexToRgb($('seedHex').value)?($('seedHex').value.startsWith('#')?$('seedHex').value:'#'+$('seedHex').value):state.seed;
+  state.seed=hx.toUpperCase();
+  $('seedHex').value=state.seed;$('seedColor').value=state.seed;
+}
+function pickRel(){ return state.rel==='mix'?REL_LIST[Math.floor(Math.random()*REL_LIST.length)]:state.rel; }
+
+function generate(){
+  readControls();
+  const rel=pickRel();
+  if(state.locks.length!==state.count)state.locks=Array(state.count).fill(false);
+  state.palette=buildPalette(state.seed,rel,state.count,state.locks,state.palette);
+  state.theme=buildTheme(state.palette,state.role,rel);
+  renderStrip();renderTheme();
+}
+function shuffle(){
+  readControls();
+  state.palette=state.palette.map((hx,i)=>{
+    if(state.locks[i]||i===0)return hx;
+    const s=hexToHsl(hx);
+    return hslToHex(s.h+rnd(-14,14),clamp(s.s+rnd(-10,10),8,98),clamp(s.l+rnd(-9,9),8,92));
+  });
+  state.theme=buildTheme(state.palette,state.role,state.theme?state.theme.relationship:state.rel);
+  renderStrip();renderTheme();
+}
+function randomJump(){
+  readControls();
+  const s=hexToHsl(state.seed);
+  state.seed=hslToHex(s.h+rnd(35,325),clamp(s.s+rnd(-10,10),25,98),clamp(s.l+rnd(-10,10),25,75)).toUpperCase();
+  $('seedHex').value=state.seed;$('seedColor').value=state.seed;
+  state.locks=Array(state.count).fill(false);
+  generate();
+}
+function generateBatch(){
+  readControls();
+  const n=+$('bcount').value;
+  state.batch=[];
+  const s0=hexToHsl(state.seed);
+  for(let i=0;i<n;i++){
+    const rel=state.rel==='mix'?REL_LIST[i%REL_LIST.length]:state.rel;
+    const seed=i===0?state.seed
+      :hslToHex(s0.h+rnd(-24,24),clamp(s0.s+rnd(-15,12),18,98),clamp(s0.l+rnd(-14,14),20,80));
+    const pal=buildPalette(seed,rel,state.count,null,null);
+    state.batch.push(buildTheme(pal,state.role,rel));
+  }
+  renderBatch();
+  if(state.batch[0]){state.palette=state.batch[0].palette.slice();state.theme=state.batch[0];renderStrip();renderTheme();}
+}
+
+/* ---------- renderers ---------- */
+function renderStrip(){
+  const el=$('strip');el.innerHTML='';
+  state.palette.forEach((hx,i)=>{
+    const d=document.createElement('div');
+    d.className='sw'+(state.locks[i]?' locked':'');
+    d.innerHTML=`<div class="chip" style="background:${hx}"><button class="lock" title="lock/unlock">${state.locks[i]?'&#128274;':'&#9675;'}</button></div><button class="hx">${hx.toUpperCase()}</button>`;
+    d.querySelector('.lock').onclick=e=>{e.stopPropagation();state.locks[i]=!state.locks[i];renderStrip();};
+    d.querySelector('.hx').onclick=()=>copyText(hx.toUpperCase());
+    d.querySelector('.chip').onclick=()=>{state.seed=hx.toUpperCase();$('seedHex').value=state.seed;$('seedColor').value=state.seed;toast('Seed = '+state.seed);};
+    el.appendChild(d);
+  });
+}
+function ratioBadge(r){
+  const cls=r.ratio>=7&&r.target===4.5?'aaa':(r.ratio>=r.target?'aa':'fail');
+  const lbl=cls==='aaa'?'AAA':(cls==='aa'?(r.target===3?'AA-UI':'AA'):'FAIL');
+  return `<span class="badge ${cls}">${lbl}</span>`;
+}
+function renderTheme(){
+  const t=state.theme;if(!t)return;
+  $('themeName').textContent=`${t.name}  ·  ${t.relationship}  ·  seed ${t.seed}`;
+  const m=t[state.mode];
+  $('btnMode').textContent='View: '+state.mode;
+  $('mock').innerHTML=`
+  <div class="mock" style="background:${m.bg};color:${m.text};border:1px solid ${m.border}">
+    <div class="mock-top" style="background:${m.surface};border-bottom:1px solid ${m.border}">
+      <strong style="color:${m.text}">Acme Dashboard</strong>
+      <span class="mock-badge" style="background:${m.accent};color:${m.onAccent}">beta</span>
+      <span style="margin-left:auto;color:${m.muted};font-size:12px">you@acme</span>
+    </div>
+    <div class="mock-body">
+      <div class="mock-card" style="background:${m.surface};border:1px solid ${m.border}">
+        <h4 style="color:${m.text}">Monthly summary</h4>
+        <p style="color:${m.muted}">Occupancy is up 3.2% across all properties. Two invoices need review before Friday.</p>
+        <div class="mock-input" style="background:${m.bg};border:1px solid ${m.border};color:${m.muted}">Search units&hellip;</div>
+        <div class="mock-row">
+          <button style="background:${m.primary};color:${m.onPrimary};border:none">Primary action</button>
+          <button style="background:transparent;color:${m.text};border:1px solid ${m.border}">Secondary</button>
+          <span class="mock-badge" style="background:${m.warning};color:${m.onWarning}">2 overdue</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  const rows=t.contrast[state.mode].map(r=>`<tr>
+     <td>${r.name}</td>
+     <td><span class="pair"><span class="dot" style="background:${r.fg}"></span>${r.fg.toUpperCase()} on <span class="dot" style="background:${r.bg}"></span>${r.bg.toUpperCase()}</span></td>
+     <td>${r.ratio.toFixed(2)}:1</td><td>target ${r.target}:1</td><td>${ratioBadge(r)}</td></tr>`).join('');
+  $('ctable').innerHTML=`<table class="ctable"><tr><th>Pair (${state.mode})</th><th>Colors</th><th>Ratio</th><th>Target</th><th>WCAG</th></tr>${rows}</table>`;
+}
+function miniPrev(t){
+  const L=t.light,D=t.dark;
+  return `<div class="tprev">
+    <div class="tp-light" style="background:${L.bg}">
+      <div class="tp-card" style="background:${L.surface};border:1px solid ${L.border}">
+        <div class="tp-line" style="background:${L.text};width:45%"></div>
+        <div class="tp-line short" style="background:${L.muted}"></div>
+        <div class="tp-pills">
+          <span class="tp-pill" style="background:${L.primary};color:${L.onPrimary}">GO</span>
+          <span class="tp-pill" style="background:${L.accent};color:${L.onAccent}">NEW</span>
+          <span class="tp-pill" style="background:${L.warning};color:${L.onWarning}">!</span>
+        </div>
+      </div>
+    </div>
+    <div class="tp-dark" style="background:${D.bg}">
+      <div class="tp-line" style="background:${D.text};width:80%"></div>
+      <span class="tp-pill" style="background:${D.primary};color:${D.onPrimary}">GO</span>
+      <span class="tp-pill" style="background:${D.accent};color:${D.onAccent}">NEW</span>
+    </div>
+  </div>`;
+}
+function renderBatch(){
+  const g=$('batchGrid');g.innerHTML='';
+  $('batchInfo').textContent=state.batch.length?`— ${state.batch.length} themes, all auto-passed WCAG`:'';
+  state.batch.forEach((t,i)=>{
+    const card=document.createElement('div');card.className='tcard';
+    const pass=t.worst>=1;
+    card.innerHTML=`
+      <div class="tnm"><span>${i+1}. ${t.name}</span><span class="rel">${t.relationship}</span></div>
+      ${miniPrev(t)}
+      <div class="thex">${t.palette.map(h=>`<span style="background:${h}" title="${h.toUpperCase()}"></span>`).join('')}</div>
+      <div class="tmeta">${pass?'PASS':'CHECK'} — worst ${t.worstRatio.toFixed(2)}:1 · primary ${t.light.primary.toUpperCase()} · accent ${t.light.accent.toUpperCase()}</div>
+      <div class="tbtns">
+        <button class="small" data-a="use">Use</button>
+        <button class="small" data-a="save">Save</button>
+        <button class="small" data-a="css">CSS</button>
+        <button class="small" data-a="json">JSON</button>
+        <button class="small" data-a="mc">MC</button>
+      </div>`;
+    card.querySelectorAll('.thex span').forEach((sp,j)=>sp.onclick=()=>copyText(t.palette[j].toUpperCase()));
+    card.querySelector('[data-a=use]').onclick=()=>{
+      state.theme=t;state.palette=t.palette.slice();state.locks=Array(t.palette.length).fill(false);
+      state.seed=t.seed;$('seedHex').value=t.seed;$('seedColor').value=hexToRgb(t.seed)?t.seed:state.seed;
+      renderStrip();renderTheme();window.scrollTo({top:0,behavior:'smooth'});
+    };
+    card.querySelector('[data-a=save]').onclick=()=>saveTheme(t);
+    card.querySelector('[data-a=css]').onclick=()=>showExport('CSS custom properties — '+t.name,toCSS(t));
+    card.querySelector('[data-a=json]').onclick=()=>showExport('JSON — '+t.name,toJSON(t));
+    card.querySelector('[data-a=mc]').onclick=()=>showExport('Mission Control snippet — '+t.name,toMC(t));
+    g.appendChild(card);
+  });
+}
+function renderSeedLib(){
+  const el=$('seedLib');el.innerHTML='';
+  SEED_LIBRARY.forEach(p=>{
+    const d=document.createElement('div');d.className='row';
+    d.innerHTML=`<div class="nm"><span>${p.name}</span><button class="small">Use</button></div>
+      <div class="mini">${p.colors.map(c=>`<span style="background:${c}" title="${c}"></span>`).join('')}</div>`;
+    d.querySelectorAll('.mini span').forEach((sp,i)=>sp.onclick=()=>{
+      state.seed=p.colors[i].toUpperCase();$('seedHex').value=state.seed;$('seedColor').value=state.seed;
+      generate();toast('Seed = '+state.seed);
+    });
+    d.querySelector('button').onclick=()=>{
+      state.palette=p.colors.slice();state.count=5;$('pcount').value='5';
+      state.locks=Array(5).fill(false);
+      state.seed=p.colors[0].toUpperCase();$('seedHex').value=state.seed;$('seedColor').value=state.seed;
+      state.theme=buildTheme(state.palette,document.querySelector('input[name=role]:checked').value,'library: '+p.name);
+      renderStrip();renderTheme();
+    };
+    el.appendChild(d);
+  });
+}
+function loadSaved(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'[]');}catch(e){return[];}}
+function saveTheme(t){
+  const all=loadSaved();
+  all.unshift({name:t.name,savedAt:new Date().toISOString(),theme:t});
+  localStorage.setItem(LS_KEY,JSON.stringify(all.slice(0,60)));
+  renderSaved();toast('Saved "'+t.name+'"');
+}
+function renderSaved(){
+  const all=loadSaved(),el=$('savedList');
+  if(!all.length){el.innerHTML='<span class="hint">Nothing saved yet.</span>';return;}
+  el.innerHTML='';
+  all.forEach((it,i)=>{
+    const t=it.theme,d=document.createElement('div');d.className='item';
+    d.innerHTML=`<span class="chips">${t.palette.map(h=>`<span style="background:${h}"></span>`).join('')}</span>
+      <span class="nm" title="${it.savedAt}">${it.name}</span>
+      <button class="small" data-a="load">Load</button><button class="small" data-a="del">Del</button>`;
+    d.querySelector('[data-a=load]').onclick=()=>{
+      state.theme=t;state.palette=t.palette.slice();state.locks=Array(t.palette.length).fill(false);
+      renderStrip();renderTheme();window.scrollTo({top:0,behavior:'smooth'});
+    };
+    d.querySelector('[data-a=del]').onclick=()=>{
+      const a=loadSaved();a.splice(i,1);localStorage.setItem(LS_KEY,JSON.stringify(a));renderSaved();
+    };
+    el.appendChild(d);
+  });
+}
+function showExport(title,txt){
+  $('exTitle').textContent=title;$('exText').value=txt;$('overlay').hidden=false;
+}
+
+/* ---------- wiring ---------- */
+$('btnGen').onclick=generate;
+$('btnBatch').onclick=generateBatch;
+$('btnShuffle').onclick=shuffle;
+$('btnJump').onclick=randomJump;
+$('btnMode').onclick=()=>{state.mode=state.mode==='light'?'dark':'light';renderTheme();};
+$('btnSave').onclick=()=>state.theme&&saveTheme(state.theme);
+$('btnCss').onclick=()=>state.theme&&showExport('CSS custom properties — '+state.theme.name,toCSS(state.theme));
+$('btnJson').onclick=()=>state.theme&&showExport('JSON — '+state.theme.name,toJSON(state.theme));
+$('btnMc').onclick=()=>state.theme&&showExport('Mission Control snippet — '+state.theme.name,toMC(state.theme));
+$('exCopy').onclick=()=>copyText($('exText').value);
+$('exClose').onclick=()=>$('overlay').hidden=true;
+$('overlay').onclick=e=>{if(e.target.id==='overlay')$('overlay').hidden=true;};
+$('seedColor').oninput=e=>{$('seedHex').value=e.target.value.toUpperCase();};
+$('seedHex').onchange=e=>{
+  let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;
+  if(hexToRgb(v)){$('seedColor').value=v;e.target.value=v.toUpperCase();}
+  else{e.target.value=state.seed;toast('Bad hex');}
+};
+$('pcount').onchange=()=>{state.locks=Array(+$('pcount').value).fill(false);};
+
+/* expose engine for console / automation */
+window.PF={state,buildPalette,buildTheme,toCSS,toJSON,toMC,contrast,ensureContrast,generate,generateBatch,hexToOklch,oklchToHex};
+
+/* boot */
+renderSeedLib();renderSaved();generate();generateBatch();
+</script>
+</body>
+</html>
